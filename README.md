@@ -89,7 +89,9 @@ And test this base box by launching an example Vagrant environment:
 ```bash
 cd example
 vagrant plugin install vagrant-windows-sysprep
-vagrant up --no-destroy-on-error --provider=libvirt
+vagrant up --no-destroy-on-error --provider=libvirt 2>&1 | tee provision.log
+perl -ne 'print "$1\n" if /default: (S-.+)$/ && !$seen{$1}++' provision.log # SIDs
+perl -ne 'print "$1\n" if /default: (.+\s[a-f0-9]{2}(?:-[a-f0-9]{2}){5}\s.+)/i && !$seen{$1}++' provision.log # NICs
 vagrant ssh
 exit
 vagrant destroy -f
@@ -103,7 +105,7 @@ Then test with a more complete example:
 ```bash
 git clone https://github.com/rgl/customize-windows-vagrant
 cd customize-windows-vagrant
-vagrant up --no-destroy-on-error --provider=libvirt
+vagrant up --no-destroy-on-error --provider=libvirt 2>&1 | tee provision.log
 vagrant ssh
 exit
 vagrant destroy -f
@@ -258,7 +260,7 @@ cd example
 #    with choco install -y carbon.
 # TODO set VM screen resolution.
 PowerShell -Command 'Import-Module Carbon; Grant-Permission . $env:VAGRANT_SMB_USERNAME FullControl'
-vagrant up --no-destroy-on-error --provider=hyperv
+vagrant up --no-destroy-on-error --provider=hyperv 2>&1 | tee provision.log
 vagrant ssh
 exit
 vagrant destroy -f
@@ -330,7 +332,7 @@ cd example
 # check if you are using the expected template.
 echo "$VSPHERE_TEMPLATE_NAME"
 # start the vm.
-vagrant up --no-destroy-on-error --provider=vsphere
+vagrant up --no-destroy-on-error --provider=vsphere 2>&1 | tee provision.log
 # using ssh, open a remote shell session.
 vagrant ssh
 # exit the remove shell session.
