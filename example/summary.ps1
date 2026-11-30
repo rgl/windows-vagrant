@@ -161,13 +161,14 @@ Get-NetAdapter `
         New-Object PSObject -Property @{
             Name = $_.Name
             Description = $_.InterfaceDescription
+            InterfaceGuid = $_.InterfaceGuid
             MacAddress = $_.MacAddress
             IpAddress = Get-NetIPInterface -ErrorAction SilentlyContinue -InterfaceAlias $_.InterfaceAlias -AddressFamily IPv4 | ForEach-Object { (Get-NetIPAddress -InterfaceAlias $_.InterfaceAlias -AddressFamily IPv4).IPAddress }
             NetConnectionProfile = Get-NetConnectionProfile -ErrorAction SilentlyContinue -InterfaceAlias $_.InterfaceAlias | ForEach-Object { $_.NetworkCategory }
         }
     } `
     | Sort-Object -Property Name `
-    | Format-Table Name,Description,MacAddress,IpAddress,NetConnectionProfile `
+    | Format-Table Name,Description,InterfaceGuid,MacAddress,IpAddress,NetConnectionProfile `
     | Out-String -Stream -Width ([int]::MaxValue) `
     | ForEach-Object {$_.TrimEnd()}
 
